@@ -26,13 +26,11 @@ static async Task RunStdioAsync(string[] args)
     builder.Logging.AddConsole(o => o.LogToStandardErrorThreshold = LogLevel.Trace);
 
     builder.Services.Configure<SqlMcpOptions>(builder.Configuration.GetSection("SqlMcp"));
-    builder.Services.AddSingleton<SchemaCatalog>();
-    builder.Services.AddSingleton<QueryRunner>();
 
     builder.Services
         .AddMcpServer()
         .WithStdioServerTransport()
-        .WithTools<SqlTools>();
+        .WithTools<PetClinicTools>();
 
     await builder.Build().RunAsync();
 }
@@ -43,8 +41,6 @@ static async Task RunHttpAsync(string[] args)
     builder.Configuration.AddUserSecrets(Assembly.GetExecutingAssembly(), optional: true);
 
     builder.Services.Configure<SqlMcpOptions>(builder.Configuration.GetSection("SqlMcp"));
-    builder.Services.AddSingleton<SchemaCatalog>();
-    builder.Services.AddSingleton<QueryRunner>();
 
     var apiKey = builder.Configuration["Http:ApiKey"];
     if (string.IsNullOrWhiteSpace(apiKey) || apiKey.Length < 24)
@@ -66,7 +62,7 @@ static async Task RunHttpAsync(string[] args)
     builder.Services
         .AddMcpServer()
         .WithHttpTransport(o => o.Stateless = true)   // no server-to-client features are used
-        .WithTools<SqlTools>();
+        .WithTools<PetClinicTools>();
 
     var app = builder.Build();
     app.Urls.Add(builder.Configuration["Http:Url"] ?? "http://127.0.0.1:5280");
