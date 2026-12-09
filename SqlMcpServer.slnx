@@ -3,6 +3,7 @@
     <Project Path="src/SqlMcpServer/SqlMcpServer.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/PetClinicSmoke/PetClinicSmoke.csproj" />
     <Project Path="tests/SmokeClient/SmokeClient.csproj" />
   </Folder>
 </Solution>
