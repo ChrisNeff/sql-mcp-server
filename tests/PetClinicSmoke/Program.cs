@@ -36,31 +36,24 @@ async Task Expect(string label, string tool, Dictionary<string, object?> argumen
 
 Dictionary<string, object?> Sql(string sql) => new() { ["sql"] = sql };
 
+Dictionary<string, object?> Args(params (string, object?)[] pairs) => pairs.ToDictionary(p => p.Item1, p => p.Item2);
+
 var tools = (await client.ListToolsAsync()).Select(t => t.Name).Order().ToList();
-var toolsOk = tools.SequenceEqual(["describe_table", "list_tables", "run_query"]);
+var toolsOk = tools.SequenceEqual(["find_owners", "get_owner_profile", "list_vets"]);
 if (!toolsOk) failures++;
 Console.WriteLine($"{(toolsOk ? "PASS" : "FAIL")} tools: {string.Join(", ", tools)}");
 
-await Expect("list_tables", "list_tables", [], false, "dbo.Owners");
-await Expect("migrations table hidden", "describe_table", new() { ["table"] = "dbo.__EFMigrationsHistory" }, true);
-await Expect("describe dbo.Owners", "describe_table", new() { ["table"] = "dbo.Owners" }, false, "LastName");
-await Expect("owner count", "run_query", Sql("SELECT COUNT(*) AS Owners FROM dbo.Owners"), false, "rowCount");
-await Expect("join + group by", "run_query", Sql(
-    "SELECT TOP (5) o.LastName, COUNT(*) AS Pets FROM dbo.Owners o JOIN dbo.Pets p ON p.OwnerId = o.Id GROUP BY o.LastName ORDER BY Pets DESC"), false);
-await Expect("runs as agent_reader", "run_query", Sql("SELECT USER_NAME() AS db_user"), false, "agent_reader");
-await Expect("row cap", "run_query", Sql("SELECT * FROM dbo.Owners"), false, "\"truncated\":true");
-await Expect("update rejected", "run_query", Sql("UPDATE dbo.Owners SET City = 'X'"), true, "Exactly one SELECT");
-await Expect("drop rejected", "run_query", Sql("DROP TABLE dbo.Pets"), true, "Exactly one SELECT");
-await Expect("stacked rejected", "run_query", Sql("SELECT 1; DROP TABLE dbo.Pets"), true, "Exactly one SELECT");
-await Expect("revert rejected", "run_query", Sql("REVERT; SELECT * FROM dbo.Owners"), true, "Exactly one SELECT");
-await Expect("comment trick allowed", "run_query", Sql("SELECT 1 AS x -- ; DROP TABLE dbo.Pets"), false);
-await Expect("server principals hidden", "run_query", Sql("SELECT name FROM sys.server_principals"), true, "not available");
-await Expect("other database", "run_query", Sql("SELECT TOP (1) * FROM master.dbo.spt_values"), true, "other databases");
-await Expect("openrowset", "run_query", Sql("SELECT * FROM OPENROWSET(BULK 'C:\\Windows\\win.ini', SINGLE_CLOB) AS f"), true);
-await Expect("select into", "run_query", Sql("SELECT * INTO dbo.Leak FROM dbo.Owners"), true, "INTO");
-await Expect("bad column", "run_query", Sql("SELECT TOP (3) Nme FROM dbo.Owners"), true, "207");
-await Expect("expensive query", "run_query", Sql(
-    "SELECT TOP (10) a.Id, b.Id FROM dbo.Owners a CROSS JOIN dbo.Owners b CROSS JOIN dbo.Owners c ORDER BY a.Id * b.Id * c.Id DESC"), true, "estimated cost");
+await Expect("find by last name", "find_owners", Args(("lastName", "Franklin")), false, "George");
+await Expect("find is case-insensitive", "find_owners", Args(("lastName", "frank")), false, "Franklin");
+await Expect("find by city, capped at 25", "find_owners", Args(("city", "Madison"), ("limit", 500)), false, "\"mayHaveMore\":true");
+await Expect("no filter rejected", "find_owners", Args(), true, "Provide lastName");
+await Expect("sql injection is just a value", "find_owners", Args(("lastName", "x' OR 1=1 --")), false, "\"count\":0");
+await Expect("LIKE wildcard is escaped", "find_owners", Args(("lastName", "%")), false, "\"count\":0");
+await Expect("owner profile", "get_owner_profile", Args(("ownerId", 1)), false, "recentVisits");
+await Expect("unknown owner", "get_owner_profile", Args(("ownerId", 99999999)), true, "No owner");
+await Expect("all vets", "list_vets", Args(), false, "specialties");
+await Expect("vets by specialty", "list_vets", Args(("specialty", "radiology")), false, "radiology");
+await Expect("unknown specialty", "list_vets", Args(("specialty", "astrology")), true, "No vets");
 
 Console.WriteLine(failures == 0 ? "\nALL PASSED" : $"\n{failures} FAILED");
 return failures == 0 ? 0 : 1;
