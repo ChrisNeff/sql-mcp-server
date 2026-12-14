@@ -1,0 +1,378 @@
+{
+  "static": {
+    "custom": {
+      "tool_count": 3,
+      "names": [
+        "find_owners",
+        "get_owner_profile",
+        "list_vets"
+      ],
+      "chars": 1701,
+      "approx_tokens": 425
+    },
+    "dab": {
+      "tool_count": 7,
+      "names": [
+        "aggregate_records",
+        "create_record",
+        "delete_record",
+        "describe_entities",
+        "execute_entity",
+        "read_records",
+        "update_record"
+      ],
+      "chars": 8708,
+      "approx_tokens": 2177
+    }
+  },
+  "runs": [
+    {
+      "server": "custom",
+      "prompt": "owner_profile",
+      "run": 1,
+      "tool_calls": 1,
+      "tools": [
+        "get_owner_profile"
+      ],
+      "turns": 2,
+      "input": 4,
+      "output": 208,
+      "cache_create": 2605,
+      "cache_read": 9781,
+      "cost_usd": 0.013486099999999999,
+      "seconds": 7.0,
+      "error": false,
+      "answer": "**Owner 1: George Franklin**\n- Address: 110 W. Liberty St., Madison\n- Telephone: 6085551023\n\n**Pets**\n- Leo, a dog, born 2010-09-07\n\n**Recent visits**\n- None on record."
+    },
+    {
+      "server": "custom",
+      "prompt": "owner_profile",
+      "run": 2,
+      "tool_calls": 1,
+      "tools": [
+        "get_owner_profile"
+      ],
+      "turns": 2,
+      "input": 4,
+      "output": 209,
+      "cache_create": 242,
+      "cache_read": 12146,
+      "cost_usd": 0.004280600000000001,
+      "seconds": 6.9,
+      "error": false,
+      "answer": "**Owner 1: George Franklin**\n- Address: 110 W. Liberty St., Madison\n- Telephone: 6085551023\n\n**Pets**\n- Leo (dog), born 2010-09-07\n\n**Recent visits**\n- None on record."
+    },
+    {
+      "server": "custom",
+      "prompt": "owner_profile",
+      "run": 3,
+      "tool_calls": 1,
+      "tools": [
+        "get_owner_profile"
+      ],
+      "turns": 2,
+      "input": 4,
+      "output": 317,
+      "cache_create": 320,
+      "cache_read": 12146,
+      "cost_usd": 0.005672600000000001,
+      "seconds": 7.7,
+      "error": false,
+      "answer": "**Owner 1: George Franklin**\n- Address: 110 W. Liberty St., Madison\n- Phone: 6085551023\n\n**Pets**\n| ID | Name | Type | Birth date |\n|----|------|------|------------|\n| 1 | Leo | dog | 2010-09-07 |\n\n**Recent visits:** none on record."
+    },
+    {
+      "server": "dab",
+      "prompt": "owner_profile",
+      "run": 1,
+      "tool_calls": 5,
+      "tools": [
+        "describe_entities",
+        "read_records",
+        "read_records",
+        "read_records",
+        "read_records"
+      ],
+      "turns": 6,
+      "input": 8,
+      "output": 513,
+      "cache_create": 4763,
+      "cache_read": 35634,
+      "cost_usd": 0.027761400000000002,
+      "seconds": 9.9,
+      "error": false,
+      "answer": "**Owner 1: George Franklin**\n- Address: 110 W. Liberty St., Madison\n- Phone: 6085551023\n\n**Pets**\n- Leo, a dog, born 2010-09-07\n\n**Visits**\n- None on record for Leo."
+    },
+    {
+      "server": "dab",
+      "prompt": "owner_profile",
+      "run": 2,
+      "tool_calls": 5,
+      "tools": [
+        "describe_entities",
+        "read_records",
+        "read_records",
+        "read_records",
+        "read_records"
+      ],
+      "turns": 6,
+      "input": 8,
+      "output": 517,
+      "cache_create": 2419,
+      "cache_read": 37978,
+      "cost_usd": 0.0186598,
+      "seconds": 11.5,
+      "error": false,
+      "answer": "**Owner 1: George Franklin**\n- Address: 110 W. Liberty St., Madison\n- Phone: 6085551023\n\n**Pets**\n- Leo, a dog, born 2010-09-07\n\n**Visits**\n- There are no visits on record for Leo."
+    },
+    {
+      "server": "dab",
+      "prompt": "owner_profile",
+      "run": 3,
+      "tool_calls": 5,
+      "tools": [
+        "describe_entities",
+        "read_records",
+        "read_records",
+        "read_records",
+        "read_records"
+      ],
+      "turns": 6,
+      "input": 8,
+      "output": 520,
+      "cache_create": 2425,
+      "cache_read": 37990,
+      "cost_usd": 0.018715,
+      "seconds": 10.8,
+      "error": false,
+      "answer": "**Owner 1: George Franklin**\n- Address: 110 W. Liberty St., Madison\n- Phone: 6085551023\n\n**Pets**\n- Leo, a dog, born 2010-09-07\n\n**Visits**\n- None recorded for Leo."
+    },
+    {
+      "server": "custom",
+      "prompt": "find_owner",
+      "run": 1,
+      "tool_calls": 1,
+      "tools": [
+        "find_owners"
+      ],
+      "turns": 2,
+      "input": 4,
+      "output": 167,
+      "cache_create": 2526,
+      "cache_read": 9764,
+      "cost_usd": 0.0127584,
+      "seconds": 7.9,
+      "error": false,
+      "answer": "There is one owner with the last name Franklin:\n\n- **George Franklin** (ID 1), Madison, 6085551023\n\nI can pull up their pets and recent visits if you want them."
+    },
+    {
+      "server": "custom",
+      "prompt": "find_owner",
+      "run": 2,
+      "tool_calls": 1,
+      "tools": [
+        "find_owners"
+      ],
+      "turns": 2,
+      "input": 4,
+      "output": 239,
+      "cache_create": 255,
+      "cache_read": 12112,
+      "cost_usd": 0.0046292,
+      "seconds": 8.5,
+      "error": false,
+      "answer": "One owner matches \"Franklin\":\n\n- **George Franklin** (id 1), Madison, 6085551023\n\nI can pull up their pets and recent visits if you want."
+    },
+    {
+      "server": "custom",
+      "prompt": "find_owner",
+      "run": 3,
+      "tool_calls": 1,
+      "tools": [
+        "find_owners"
+      ],
+      "turns": 2,
+      "input": 4,
+      "output": 118,
+      "cache_create": 132,
+      "cache_read": 12112,
+      "cost_usd": 0.0029271999999999996,
+      "seconds": 7.5,
+      "error": false,
+      "answer": "One owner matches \"Franklin\":\n\n- **George Franklin** (id 1), Madison, 608-555-1023\n\nI can pull their pets and recent visits if you want them."
+    },
+    {
+      "server": "dab",
+      "prompt": "find_owner",
+      "run": 1,
+      "tool_calls": 2,
+      "tools": [
+        "describe_entities",
+        "read_records"
+      ],
+      "turns": 3,
+      "input": 6,
+      "output": 286,
+      "cache_create": 4021,
+      "cache_read": 24792,
+      "cost_usd": 0.0214352,
+      "seconds": 8.9,
+      "error": false,
+      "answer": "There is one owner named Franklin (matched on first or last name):\n\n- **George Franklin** (Id 1): 110 W. Liberty St., Madison, 6085551023"
+    },
+    {
+      "server": "dab",
+      "prompt": "find_owner",
+      "run": 2,
+      "tool_calls": 2,
+      "tools": [
+        "describe_entities",
+        "read_records"
+      ],
+      "turns": 3,
+      "input": 6,
+      "output": 250,
+      "cache_create": 1650,
+      "cache_read": 27106,
+      "cost_usd": 0.011822599999999999,
+      "seconds": 8.2,
+      "error": false,
+      "answer": "One owner is named Franklin:\n\n- **George Franklin** (Id 1), 110 W. Liberty St., Madison, 6085551023\n\nI searched both first and last name, and this was the only match."
+    },
+    {
+      "server": "dab",
+      "prompt": "find_owner",
+      "run": 3,
+      "tool_calls": 2,
+      "tools": [
+        "describe_entities",
+        "read_records"
+      ],
+      "turns": 3,
+      "input": 6,
+      "output": 246,
+      "cache_create": 1649,
+      "cache_read": 27119,
+      "cost_usd": 0.0117799,
+      "seconds": 9.0,
+      "error": false,
+      "answer": "One owner has the last name Franklin:\n\n- **George Franklin** (Id 1)\n  - Address: 110 W. Liberty St., Madison\n  - Phone: 6085551023"
+    },
+    {
+      "server": "custom",
+      "prompt": "vets_radiology",
+      "run": 1,
+      "tool_calls": 1,
+      "tools": [
+        "list_vets"
+      ],
+      "turns": 2,
+      "input": 4,
+      "output": 242,
+      "cache_create": 2642,
+      "cache_read": 9766,
+      "cost_usd": 0.013972600000000002,
+      "seconds": 8.5,
+      "error": false,
+      "answer": "Two vets specialize in radiology:\n\n- Helen Leary (id 2)\n- Henry Stevens (id 5)"
+    },
+    {
+      "server": "custom",
+      "prompt": "vets_radiology",
+      "run": 2,
+      "tool_calls": 1,
+      "tools": [
+        "list_vets"
+      ],
+      "turns": 2,
+      "input": 4,
+      "output": 256,
+      "cache_create": 306,
+      "cache_read": 12116,
+      "cost_usd": 0.0050036,
+      "seconds": 7.9,
+      "error": false,
+      "answer": "Two vets specialize in radiology:\n\n- Helen Leary (id 2)\n- Henry Stevens (id 5)"
+    },
+    {
+      "server": "custom",
+      "prompt": "vets_radiology",
+      "run": 3,
+      "tool_calls": 1,
+      "tools": [
+        "list_vets"
+      ],
+      "turns": 2,
+      "input": 4,
+      "output": 232,
+      "cache_create": 282,
+      "cache_read": 12116,
+      "cost_usd": 0.0046676,
+      "seconds": 8.2,
+      "error": false,
+      "answer": "Two vets specialize in radiology:\n\n- Helen Leary (id 2)\n- Henry Stevens (id 5)"
+    },
+    {
+      "server": "dab",
+      "prompt": "vets_radiology",
+      "run": 1,
+      "tool_calls": 4,
+      "tools": [
+        "describe_entities",
+        "read_records",
+        "read_records",
+        "read_records"
+      ],
+      "turns": 5,
+      "input": 10,
+      "output": 407,
+      "cache_create": 4450,
+      "cache_read": 45478,
+      "cost_usd": 0.026437799999999997,
+      "seconds": 10.7,
+      "error": false,
+      "answer": "Two vets specialize in radiology:\n- Helen Leary (Id 2)\n- Henry Stevens (Id 5)"
+    },
+    {
+      "server": "dab",
+      "prompt": "vets_radiology",
+      "run": 2,
+      "tool_calls": 4,
+      "tools": [
+        "describe_entities",
+        "read_records",
+        "read_records",
+        "read_records"
+      ],
+      "turns": 5,
+      "input": 10,
+      "output": 453,
+      "cache_create": 2108,
+      "cache_read": 47790,
+      "cost_usd": 0.017761000000000002,
+      "seconds": 11.2,
+      "error": false,
+      "answer": "Two vets specialize in radiology:\n\n- Helen Leary (Vet Id 2)\n- Henry Stevens (Vet Id 5)"
+    },
+    {
+      "server": "dab",
+      "prompt": "vets_radiology",
+      "run": 3,
+      "tool_calls": 4,
+      "tools": [
+        "describe_entities",
+        "read_records",
+        "read_records",
+        "read_records"
+      ],
+      "turns": 5,
+      "input": 10,
+      "output": 407,
+      "cache_create": 2062,
+      "cache_read": 47652,
+      "cost_usd": 0.017103200000000002,
+      "seconds": 12.3,
+      "error": false,
+      "answer": "Two vets specialize in radiology:\n- Helen Leary (Vet ID 2)\n- Henry Stevens (Vet ID 5)"
+    }
+  ]
+}

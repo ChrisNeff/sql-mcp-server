@@ -7,3 +7,6 @@ publish/
 # Local agent config (per-machine registration and permissions)
 .pi/
 .claude/
+
+# DAB connection string (comparison/dab/setup-dab-login.ps1)
+comparison/dab/.env
