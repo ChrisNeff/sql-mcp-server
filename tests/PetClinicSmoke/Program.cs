@@ -46,10 +46,18 @@ Console.WriteLine($"{(toolsOk ? "PASS" : "FAIL")} tools: {string.Join(", ", tool
 await Expect("find by last name", "find_owners", Args(("lastName", "Franklin")), false, "George");
 await Expect("find is case-insensitive", "find_owners", Args(("lastName", "frank")), false, "Franklin");
 await Expect("find by city, capped at 25", "find_owners", Args(("city", "Madison"), ("limit", 500)), false, "\"mayHaveMore\":true");
+await Expect("limit 0 clamps to 1", "find_owners", Args(("city", "Madison"), ("limit", 0)), false, "\"count\":1");
+await Expect("negative limit clamps to 1", "find_owners", Args(("city", "Madison"), ("limit", -5)), false, "\"count\":1");
+await Expect("both filters combine", "find_owners", Args(("lastName", "Franklin"), ("city", "Madison")), false, "George");
+await Expect("both filters, no match", "find_owners", Args(("lastName", "Franklin"), ("city", "Nowhere")), false, "\"count\":0");
+await Expect("whitespace-only filter rejected", "find_owners", Args(("lastName", "   "), ("city", " ")), true, "Provide lastName");
 await Expect("no filter rejected", "find_owners", Args(), true, "Provide lastName");
 await Expect("sql injection is just a value", "find_owners", Args(("lastName", "x' OR 1=1 --")), false, "\"count\":0");
 await Expect("LIKE wildcard is escaped", "find_owners", Args(("lastName", "%")), false, "\"count\":0");
 await Expect("owner profile", "get_owner_profile", Args(("ownerId", 1)), false, "recentVisits");
+await Expect("owner with pets but no visits", "get_owner_profile", Args(("ownerId", 1)), false, "\"recentVisits\":[]");
+await Expect("owner id 0 rejected", "get_owner_profile", Args(("ownerId", 0)), true, "No owner");
+await Expect("negative owner id rejected", "get_owner_profile", Args(("ownerId", -5)), true, "No owner");
 await Expect("unknown owner", "get_owner_profile", Args(("ownerId", 99999999)), true, "No owner");
 await Expect("all vets", "list_vets", Args(), false, "specialties");
 await Expect("vets by specialty", "list_vets", Args(("specialty", "radiology")), false, "radiology");

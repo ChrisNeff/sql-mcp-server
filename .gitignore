@@ -3,3 +3,7 @@ obj/
 .vs/
 *.user
 publish/
+
+# Local agent config (per-machine registration and permissions)
+.pi/
+.claude/
