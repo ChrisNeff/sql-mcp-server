@@ -1,6 +1,6 @@
 # Registration plan: Claude Code and Pi
 
-Status: **plan only, not yet executed.** Nothing below has been run against either host.
+Status: **user-scope publish plan not executed.** The project-scoped registration (local scope in Claude Code, `--local` in Pi, using the Debug DLL) was run and verified on 2026-12-14; see the README. The steps below remain the plan for user-scope use.
 
 Goal: make the three PetClinic tools (`find_owners`, `get_owner_profile`, `list_vets`) available in Claude Code and Pi, backed by the PetClinic database in the Podman container `sql2025`.
 
