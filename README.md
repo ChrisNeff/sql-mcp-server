@@ -106,6 +106,8 @@ A CLI is the cheaper interface when an agent can already do the job in a shell. 
 
 What would stay a CLI: ad-hoc exploration, schema changes and database setup. Those are `sqlcmd` and `db/setup-petclinic.ps1`, run by a human.
 
+Microsoft's own SQL MCP Server (part of Data API builder) takes the opposite approach: seven generic CRUD tools generated from a config file. See [comparison/README.md](comparison/README.md) for a side-by-side of the two designs and measured tool calls and token use on the same PetClinic prompts.
+
 ## Status
 
 The 21 smoke checks pass over stdio and HTTP (a missing or wrong API key returns 401, checked by hand) against a local SQL Server 2025 container with the least-privilege `mcp_server` login. The earlier generic `list_tables` / `describe_table` / `run_query` tools and their ScriptDom validator are on `main` and `petclinic-local`, not on this branch.

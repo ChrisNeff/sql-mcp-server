@@ -5,6 +5,31 @@ Same PetClinic database, same three use cases, both over stdio, driven by headle
 - **custom**: this repo, 3 hand-written read-only domain tools, runs as `agent_reader` through impersonation.
 - **dab**: Data API builder 2.1.7 `--mcp-stdio role:anonymous`, 7 read-only entities (`anonymous:read`) with entity and field descriptions, runs as a `dab_reader` login with SELECT on `dbo`.
 
+## The two approaches
+
+"SQL MCP Server" is a feature of Data API builder (DAB), Microsoft's open-source, self-hosted engine (DAB 1.7 and later, 2.x current). It is not built into the SQL Server engine; SQL Server 2025's own AI features are vectors, T-SQL model management and Copilot in SSMS. Sources: [SQL MCP Server overview](https://learn.microsoft.com/en-us/azure/data-api-builder/mcp/overview), [DML tools](https://learn.microsoft.com/en-us/azure/data-api-builder/mcp/data-manipulation-language-tools), [Introducing SQL MCP Server](https://devblogs.microsoft.com/azure-sql/introducing-sql-mcp-server/).
+
+| | Custom server (this repo, C#) | SQL MCP Server (DAB) |
+|---|---|---|
+| **Design** | Hand-written domain tools: `find_owners`, `get_owner_profile`, `list_vets` | Generic tools generated from a JSON config; the same 7 for any schema |
+| **Tools** | 3, named for the use cases (UC-001, 003, 008) | `describe_entities`, `create_record`, `read_records`, `update_record`, `delete_record`, `execute_entity`, `aggregate_records` |
+| **Writes** | Not exposed at all, structurally | Present and enabled by default; restrict with entity permissions or per-tool toggles |
+| **Query model** | Fixed, parameterized T-SQL written by hand; the model only supplies parameter values | Built-in query builder generates T-SQL deterministically ("NL2DAB"); NL2SQL is intentionally unsupported |
+| **Access control** | Database level: `mcp_server` login impersonates the read-only `agent_reader` user | Application level: RBAC per entity, role and field, plus policies |
+| **HTTP auth** | Static bearer key, Host and Origin checks, per-IP failed-auth lockout, rate limit | Entra ID or custom JWT, roles via `X-MS-API-ROLE`, On-Behalf-Of delegation (2.0); stdio uses a simulator provider |
+| **Secrets** | `dotnet user-secrets` | Environment variables or Azure Key Vault in the config |
+| **Operations** | Rate limit, basic logging | OpenTelemetry spans, App Insights and Log Analytics, health checks, level 1 and 2 caching |
+| **Schema discovery** | Tool descriptions carry the context | `describe_entities` returns entity and field names and descriptions from the config; without descriptions the agent guesses column names |
+| **Extending** | New C# tool plus a smoke test | `dab add` an entity plus a description; stored procedures can become named custom tools (2.0) |
+| **Deployment** | A .NET process you host | A container image or the `dab` CLI; no code to maintain |
+| **Databases** | SQL Server | SQL Server, Azure SQL, PostgreSQL, MySQL, Cosmos DB |
+
+**Where the custom server is stronger:** a smaller attack surface (no create, update or delete tool to forget to disable), one call per use case with fewer tokens, and results shaped for the question (owner, pets and visits in one response).
+
+**Where DAB is stronger:** identity (per-user roles, Entra, OBO), observability and caching, any schema without new code, and Microsoft maintains it.
+
+**When to use which:** keep a custom server for a narrow, fixed, read-only surface or when the design reasoning is the point. Use DAB for production, many tables, user-level authorization, or when you need Entra and monitoring. A hybrid is possible: DAB custom tools over stored procedures that wrap the same fixed queries.
+
 ## Results
 
 Three runs per cell (`--runs 3`). Raw data: `results/comparison.json`.
