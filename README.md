@@ -66,6 +66,36 @@ Try it: "Find owners named Franklin", "Show the profile for owner 1", "Which vet
 
 For user-level use in every project, publish a Release build (`dotnet publish -c Release -o publish`) and register with `--scope user` (Claude Code) or without `--local` (Pi). See [docs/registration-plan.md](docs/registration-plan.md).
 
+## HTTP security and where the secrets live
+
+The `--http` transport has four guards, in order: a rate limit (60 requests a minute), a `Host` check (only `127.0.0.1`, `localhost`, `[::1]`; otherwise 403), an `Origin` check (a browser `Origin` header is rejected with 403 unless listed in `Http:AllowedOrigins`), and a bearer API key (401 if wrong). After 5 bad keys in a minute from one IP (`Http:MaxFailedAuthPerMinute`) the server answers 429 even to a valid key until the minute passes or the server restarts. On loopback every local process shares one IP, so the lockout is shared. It binds to `127.0.0.1` only. Add TLS before binding anywhere else.
+
+**Where the secret is stored** (`dotnet user-secrets`, plain-text JSON, keyed by the `UserSecretsId` in `SqlMcpServer.csproj`):
+
+| OS | File |
+|---|---|
+| Windows | `%APPDATA%\Microsoft\UserSecrets\00f96ca1-8443-4b47-ae2b-b9a17f2b3e04\secrets.json` |
+| macOS / Linux | `~/.microsoft/usersecrets/00f96ca1-8443-4b47-ae2b-b9a17f2b3e04/secrets.json` |
+
+It holds `SqlMcp:ConnectionString` and `Http:ApiKey`. Or list them with `dotnet user-secrets list --project src/SqlMcpServer`. Re-running `db/setup-petclinic.ps1` rotates both. If you registered the HTTP endpoint in Claude Code with `--header`, the key is also in `~/.claude.json`.
+
+**Check it with curl** (start the server first: `dotnet src/SqlMcpServer/bin/Debug/net10.0/SqlMcpServer.dll --http`). Set `KEY` to the `Http:ApiKey` value; the `-w` flag prints just the status code.
+
+```bash
+URL=http://127.0.0.1:5280/mcp
+BODY='{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
+H=(-H "Content-Type: application/json" -H "Accept: application/json, text/event-stream")
+
+curl -s -o /dev/null -w "no key:        %{http_code}  (want 401)\n" "${H[@]}" -d "$BODY" $URL
+curl -s -o /dev/null -w "wrong key:     %{http_code}  (want 401)\n" "${H[@]}" -H "Authorization: Bearer wrong-wrong-wrong-wrong-wrong" -d "$BODY" $URL
+curl -s -o /dev/null -w "foreign Host:  %{http_code}  (want 403)\n" "${H[@]}" -H "Host: evil.example" -H "Authorization: Bearer $KEY" -d "$BODY" $URL
+curl -s -o /dev/null -w "browser Origin:%{http_code}  (want 403)\n" "${H[@]}" -H "Origin: http://evil.example" -H "Authorization: Bearer $KEY" -d "$BODY" $URL
+curl -s -o /dev/null -w "valid key:     %{http_code}  (want 200)\n" "${H[@]}" -H "Authorization: Bearer $KEY" -d "$BODY" $URL
+curl -s "${H[@]}" -H "Authorization: Bearer $KEY" -d "$BODY" $URL    # prints the three tools
+```
+
+On Windows PowerShell use `curl.exe` (plain `curl` is an alias for `Invoke-WebRequest`) or run the block in Git Bash. For the lockout, send the wrong-key line 5 more times, then the valid-key line should return 429. Restart the server to clear it. The smoke suite runs the same checks: `dotnet run --project tests/PetClinicSmoke -- http $URL $KEY [lockout]`. Run `lockout` last.
+
 ## Design notes: CLI or MCP?
 
 A CLI is the cheaper interface when an agent can already do the job in a shell. This server is MCP because a CLI would give the model more than it should have:

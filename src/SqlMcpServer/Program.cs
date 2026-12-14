@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Reflection;
 using System.Security.Cryptography;
 using System.Text;
@@ -68,15 +69,50 @@ static async Task RunHttpAsync(string[] args)
     app.Urls.Add(builder.Configuration["Http:Url"] ?? "http://127.0.0.1:5280");
 
     app.UseRateLimiter();
+
+    // Browser-origin defence: a web page you visit must not be able to reach this loopback server
+    // (DNS rebinding / cross-site requests). Non-browser MCP clients send no Origin header.
+    var allowedHosts = (builder.Configuration["Http:AllowedHosts"] ?? "127.0.0.1,localhost,[::1]")
+        .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+    var allowedOrigins = (builder.Configuration["Http:AllowedOrigins"] ?? "")
+        .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
     app.Use(async (ctx, next) =>
     {
+        var hostName = ctx.Request.Host.Host;
+        var origin = ctx.Request.Headers.Origin.ToString();
+        if (!allowedHosts.Contains(hostName, StringComparer.OrdinalIgnoreCase)
+            || (origin.Length > 0 && !allowedOrigins.Contains(origin, StringComparer.OrdinalIgnoreCase)))
+        {
+            ctx.Response.StatusCode = StatusCodes.Status403Forbidden;
+            return;
+        }
+        await next();
+    });
+
+    // Failed-auth lockout per client IP: after N failures in a minute, answer 429 without checking the key.
+    // On loopback every local process shares one IP, so this also slows a local brute-force.
+    var maxFailures = builder.Configuration.GetValue("Http:MaxFailedAuthPerMinute", 5);
+    var failures = new ConcurrentDictionary<string, (int Count, DateTime WindowStart)>();
+    app.Use(async (ctx, next) =>
+    {
+        var ip = ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+        var now = DateTime.UtcNow;
+        if (failures.TryGetValue(ip, out var f) && now - f.WindowStart < TimeSpan.FromMinutes(1) && f.Count >= maxFailures)
+        {
+            ctx.Response.StatusCode = StatusCodes.Status429TooManyRequests;
+            return;
+        }
+
         var header = ctx.Request.Headers.Authorization.ToString();
         var token = header.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase) ? header[7..] : "";
         if (!CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(token), apiKeyBytes))
         {
+            failures.AddOrUpdate(ip, _ => (1, now),
+                (_, old) => now - old.WindowStart >= TimeSpan.FromMinutes(1) ? (1, now) : (old.Count + 1, old.WindowStart));
             ctx.Response.StatusCode = StatusCodes.Status401Unauthorized;
             return;
         }
+        failures.TryRemove(ip, out _);
         await next();
     });
     app.MapMcp("/mcp");

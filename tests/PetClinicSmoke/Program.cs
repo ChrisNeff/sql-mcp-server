@@ -1,6 +1,8 @@
 // Smoke test for the PetClinic database, over either transport.
 //   dotnet run --project tests/PetClinicSmoke -- stdio <path to SqlMcpServer.dll>
-//   dotnet run --project tests/PetClinicSmoke -- http  <url, e.g. http://127.0.0.1:5280/mcp> <api key>
+//   dotnet run --project tests/PetClinicSmoke -- http  <url, e.g. http://127.0.0.1:5280/mcp> <api key> [lockout]
+// "lockout" adds a check that 5+ bad keys lock the IP out (429). It locks out your own key for a minute,
+// and a restart of the --http server clears it, so run it last.
 // The server reads its connection string from dotnet user-secrets (see db/setup-petclinic.ps1).
 using ModelContextProtocol.Client;
 using ModelContextProtocol.Protocol;
@@ -20,6 +22,40 @@ IClientTransport transport = args[0] switch
     }),
     _ => throw new ArgumentException("first argument must be 'stdio' or 'http'"),
 };
+
+if (args[0] == "http")
+{
+    var guardFailures = 0;
+    using var http = new HttpClient();
+    async Task<int> Post(Action<HttpRequestMessage> shape)
+    {
+        using var req = new HttpRequestMessage(HttpMethod.Post, args[1])
+        {
+            Content = new StringContent("""{"jsonrpc":"2.0","id":1,"method":"tools/list"}""", System.Text.Encoding.UTF8, "application/json"),
+        };
+        req.Headers.Accept.ParseAdd("application/json");
+        req.Headers.Accept.ParseAdd("text/event-stream");
+        shape(req);
+        return (int)(await http.SendAsync(req)).StatusCode;
+    }
+    void Guard(string label, int actual, int expected)
+    {
+        var ok = actual == expected;
+        if (!ok) guardFailures++;
+        Console.WriteLine($"{(ok ? "PASS" : "FAIL")} http guard, {label}: {actual} (expected {expected})");
+    }
+    Guard("no key", await Post(_ => { }), 401);
+    Guard("wrong key", await Post(r => r.Headers.Authorization = new("Bearer", "wrong-wrong-wrong-wrong-wrong-wrong")), 401);
+    Guard("foreign Host header", await Post(r => { r.Headers.Authorization = new("Bearer", args[2]); r.Headers.Host = "evil.example"; }), 403);
+    Guard("browser Origin header", await Post(r => { r.Headers.Authorization = new("Bearer", args[2]); r.Headers.Add("Origin", "http://evil.example"); }), 403);
+    Guard("valid key", await Post(r => r.Headers.Authorization = new("Bearer", args[2])), 200);
+    if (args.Length > 3 && args[3] == "lockout")
+    {
+        for (var i = 0; i < 5; i++) await Post(r => r.Headers.Authorization = new("Bearer", "wrong-wrong-wrong-wrong-wrong-wrong"));
+        Guard("locked out after repeated bad keys (even valid key)", await Post(r => r.Headers.Authorization = new("Bearer", args[2])), 429);
+    }
+    if (guardFailures > 0) { Console.WriteLine($"\n{guardFailures} FAILED"); return 1; }
+}
 
 await using var client = await McpClient.CreateAsync(transport);
 var failures = 0;
