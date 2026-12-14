@@ -1,0 +1,1 @@
+{ "mcpServers": { "petclinic": { "command": "dotnet", "args": ["C:\\Dev\\ChrisNeff\\sql-mcp-server\\src\\SqlMcpServer\\bin\\Debug\\net10.0\\SqlMcpServer.dll"] } } }

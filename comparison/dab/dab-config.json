@@ -1,0 +1,362 @@
+{
+  "$schema": "https://github.com/Azure/data-api-builder/releases/download/v2.1.7/dab.draft.schema.json",
+  "data-source": {
+    "database-type": "mssql",
+    "connection-string": "@env('MSSQL_CONNECTION_STRING')",
+    "options": {
+      "set-session-context": false
+    }
+  },
+  "runtime": {
+    "rest": {
+      "enabled": false,
+      "path": "/api",
+      "request-body-strict": false
+    },
+    "graphql": {
+      "enabled": false,
+      "path": "/graphql",
+      "allow-introspection": true
+    },
+    "mcp": {
+      "enabled": true,
+      "path": "/mcp"
+    },
+    "host": {
+      "cors": {
+        "origins": [],
+        "allow-credentials": false
+      },
+      "authentication": {
+        "provider": "Unauthenticated"
+      },
+      "mode": "development"
+    }
+  },
+  "autoentities": {},
+  "entities": {
+    "Owner": {
+      "description": "Pet owners (clients of the clinic) with contact details. Find by LastName or City; Id links to Pet.OwnerId.",
+      "source": {
+        "object": "dbo.Owners",
+        "type": "table"
+      },
+      "fields": [
+        {
+          "name": "Id",
+          "description": "Owner id",
+          "primary-key": true
+        },
+        {
+          "name": "FirstName",
+          "description": "Owner first name",
+          "primary-key": false
+        },
+        {
+          "name": "LastName",
+          "description": "Owner last name; search by this",
+          "primary-key": false
+        },
+        {
+          "name": "Address",
+          "description": "Street address",
+          "primary-key": false
+        },
+        {
+          "name": "City",
+          "description": "City",
+          "primary-key": false
+        },
+        {
+          "name": "Telephone",
+          "description": "Phone number",
+          "primary-key": false
+        }
+      ],
+      "graphql": {
+        "enabled": true,
+        "type": {
+          "singular": "Owner",
+          "plural": "Owners"
+        }
+      },
+      "rest": {
+        "enabled": true
+      },
+      "permissions": [
+        {
+          "role": "anonymous",
+          "actions": [
+            {
+              "action": "read"
+            }
+          ]
+        }
+      ]
+    },
+    "Pet": {
+      "description": "Pets belonging to owners. OwnerId links to Owner.Id, PetTypeId links to PetType.Id.",
+      "source": {
+        "object": "dbo.Pets",
+        "type": "table"
+      },
+      "fields": [
+        {
+          "name": "Id",
+          "description": "Pet id",
+          "primary-key": true
+        },
+        {
+          "name": "Name",
+          "description": "Pet name",
+          "primary-key": false
+        },
+        {
+          "name": "BirthDate",
+          "description": "Pet birth date",
+          "primary-key": false
+        },
+        {
+          "name": "OwnerId",
+          "description": "Owner.Id of the pet's owner",
+          "primary-key": false
+        },
+        {
+          "name": "PetTypeId",
+          "description": "PetType.Id of the species",
+          "primary-key": false
+        }
+      ],
+      "graphql": {
+        "enabled": true,
+        "type": {
+          "singular": "Pet",
+          "plural": "Pets"
+        }
+      },
+      "rest": {
+        "enabled": true
+      },
+      "permissions": [
+        {
+          "role": "anonymous",
+          "actions": [
+            {
+              "action": "read"
+            }
+          ]
+        }
+      ]
+    },
+    "PetType": {
+      "description": "Lookup of pet species, for example cat, dog, lizard.",
+      "source": {
+        "object": "dbo.PetTypes",
+        "type": "table"
+      },
+      "fields": [
+        {
+          "name": "Id",
+          "description": "Pet type id",
+          "primary-key": true
+        },
+        {
+          "name": "Name",
+          "description": "Species name",
+          "primary-key": false
+        }
+      ],
+      "graphql": {
+        "enabled": true,
+        "type": {
+          "singular": "PetType",
+          "plural": "PetTypes"
+        }
+      },
+      "rest": {
+        "enabled": true
+      },
+      "permissions": [
+        {
+          "role": "anonymous",
+          "actions": [
+            {
+              "action": "read"
+            }
+          ]
+        }
+      ]
+    },
+    "Vet": {
+      "description": "Veterinarians. Specialties are in VetSpecialty linked to Specialty.",
+      "source": {
+        "object": "dbo.Vets",
+        "type": "table"
+      },
+      "fields": [
+        {
+          "name": "Id",
+          "description": "Vet id",
+          "primary-key": true
+        },
+        {
+          "name": "FirstName",
+          "description": "Vet first name",
+          "primary-key": false
+        },
+        {
+          "name": "LastName",
+          "description": "Vet last name",
+          "primary-key": false
+        }
+      ],
+      "graphql": {
+        "enabled": true,
+        "type": {
+          "singular": "Vet",
+          "plural": "Vets"
+        }
+      },
+      "rest": {
+        "enabled": true
+      },
+      "permissions": [
+        {
+          "role": "anonymous",
+          "actions": [
+            {
+              "action": "read"
+            }
+          ]
+        }
+      ]
+    },
+    "Specialty": {
+      "description": "Lookup of vet specialties, for example radiology, surgery, dentistry.",
+      "source": {
+        "object": "dbo.Specialties",
+        "type": "table"
+      },
+      "fields": [
+        {
+          "name": "Id",
+          "description": "Specialty id",
+          "primary-key": true
+        },
+        {
+          "name": "Name",
+          "description": "Specialty name",
+          "primary-key": false
+        }
+      ],
+      "graphql": {
+        "enabled": true,
+        "type": {
+          "singular": "Specialty",
+          "plural": "Specialties"
+        }
+      },
+      "rest": {
+        "enabled": true
+      },
+      "permissions": [
+        {
+          "role": "anonymous",
+          "actions": [
+            {
+              "action": "read"
+            }
+          ]
+        }
+      ]
+    },
+    "VetSpecialty": {
+      "description": "Link table: which vet (VetId) has which specialty (SpecialtyId).",
+      "source": {
+        "object": "dbo.VetSpecialties",
+        "type": "table"
+      },
+      "fields": [
+        {
+          "name": "VetId",
+          "description": "Vet.Id",
+          "primary-key": true
+        },
+        {
+          "name": "SpecialtyId",
+          "description": "Specialty.Id",
+          "primary-key": true
+        }
+      ],
+      "graphql": {
+        "enabled": true,
+        "type": {
+          "singular": "VetSpecialty",
+          "plural": "VetSpecialties"
+        }
+      },
+      "rest": {
+        "enabled": true
+      },
+      "permissions": [
+        {
+          "role": "anonymous",
+          "actions": [
+            {
+              "action": "read"
+            }
+          ]
+        }
+      ]
+    },
+    "Visit": {
+      "description": "Clinic visits for a pet. PetId links to Pet.Id. Description is free text.",
+      "source": {
+        "object": "dbo.Visits",
+        "type": "table"
+      },
+      "fields": [
+        {
+          "name": "Id",
+          "description": "Visit id",
+          "primary-key": true
+        },
+        {
+          "name": "VisitDate",
+          "description": "Date of the visit",
+          "primary-key": false
+        },
+        {
+          "name": "Description",
+          "description": "Free-text visit notes",
+          "primary-key": false
+        },
+        {
+          "name": "PetId",
+          "description": "Pet.Id the visit was for",
+          "primary-key": false
+        }
+      ],
+      "graphql": {
+        "enabled": true,
+        "type": {
+          "singular": "Visit",
+          "plural": "Visits"
+        }
+      },
+      "rest": {
+        "enabled": true
+      },
+      "permissions": [
+        {
+          "role": "anonymous",
+          "actions": [
+            {
+              "action": "read"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

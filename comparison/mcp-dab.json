@@ -1,0 +1,1 @@
+{ "mcpServers": { "petclinic": { "command": "dotnet", "args": ["dab", "start", "--mcp-stdio", "role:anonymous", "--config", "dab-config.json"] } } }
